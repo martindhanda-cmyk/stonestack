@@ -60,7 +60,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display
 .lv.boss{background:linear-gradient(180deg,#ffd6e6,#ff5c8a);box-shadow:0 4px 0 #a8244d;color:#3a0014}
 /* shop */
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.item{border-radius:18px;background:rgba(255,255,255,.06);border:2px solid transparent;padding:8px 6px;cursor:pointer;font-weight:700;font-size:12px}
+.item{font-family:inherit;color:inherit;border-radius:18px;background:rgba(255,255,255,.06);border:2px solid transparent;padding:8px 6px;cursor:pointer;font-weight:700;font-size:12px}
 .item.eq{border-color:var(--acc)}
 .item canvas{width:100%;aspect-ratio:1;border-radius:12px;display:block;margin-bottom:6px;background:rgba(0,0,0,.25)}
 .price{display:flex;align-items:center;justify-content:center;gap:4px;font-size:13px;margin-top:3px}.price .coin{width:15px;height:15px}
@@ -108,6 +108,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display
 .cfly{position:fixed;left:0;top:0;z-index:31;pointer-events:none;width:24px;height:24px}
 .tut .how{line-height:1.6}
 @media (prefers-reduced-motion:reduce){.btn::after,.sparks,.logo{animation:none!important}}
+button:focus-visible{outline:3px solid #ffd86a;outline-offset:2px}
 </style></head><body>
 <script>/* Z3 — a small low-poly WebGL renderer for the arcade games.
    Flat-shaded meshes with sun + sky light, rim light, fog, emissive glow, soft particles, sky gradient and blob shadows. */
@@ -753,7 +754,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display
   }
   function shop() {
     const sk = G.skins || [];
-    const items = sk.map((s) => { const own = P.owned.includes(s.id), eq = P.skin === s.id; return `<div class="item ${eq ? 'eq' : ''}" data-a="skin:${s.id}"><canvas width="160" height="160" data-skin="${s.id}"></canvas>${s.name}<div class="price">${own ? (eq ? '✓ Equipped' : 'Owned') : `<span class="coin"></span>${s.price}`}</div></div>`; }).join('');
+    const items = sk.map((s) => { const own = P.owned.includes(s.id), eq = P.skin === s.id; return `<button type="button" class="item ${eq ? 'eq' : ''}" data-a="skin:${s.id}"><canvas width="160" height="160" data-skin="${s.id}"></canvas>${s.name}<div class="price">${own ? (eq ? '✓ Equipped' : 'Owned') : `<span class="coin"></span>${s.price}`}</div></button>`; }).join('');
     const N = window.GN || {};
     show(`${barHTML()}<div class="panel" style="margin-top:40px"><div class="ptitle">Shop</div><div class="grid">${items}</div>
       ${N.rewarded ? `<div style="height:12px"></div><button class="btn ad sm" data-a="freecoins">▶ Watch a video: +100 coins</button>` : ''}
@@ -814,8 +815,8 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display
     show(`<div class="panel tut"><div class="ptitle">How to play</div><div class="how" style="font-size:16px;max-width:none;text-align:left">${G.howto}</div><div style="height:14px"></div><button class="btn big" data-a="${then}">Let's go!</button></div>`, 'dim');
     return true;
   }
-  K.startLevel = (i) => { if (tutorial('lv:' + i)) return; K.mode = 'level'; K.level = i; begin(); G.startLevel(i); const wo = K.worldOf(i); intro('Level ' + (i + 1), wo.world.name, wo.world.icon); };
-  K.startEndless = () => { if (tutorial('endless')) return; K.mode = 'endless'; begin(); G.startEndless(); intro(G.endless || 'Endless', 'How far can you go?', '∞'); };
+  K.startLevel = (i) => { if (G.use3D && !(window.Z3 && window.Z3.ok)) { K.toast('3D is not available on this device'); return; } if (tutorial('lv:' + i)) return; K.mode = 'level'; K.level = i; begin(); G.startLevel(i); const wo = K.worldOf(i); intro('Level ' + (i + 1), wo.world.name, wo.world.icon); };
+  K.startEndless = () => { if (G.use3D && !(window.Z3 && window.Z3.ok)) { K.toast('3D is not available on this device'); return; } if (tutorial('endless')) return; K.mode = 'endless'; begin(); G.startEndless(); intro(G.endless || 'Endless', 'How far can you go?', '∞'); };
   K.restart = () => (K.mode === 'level' ? K.startLevel(K.level) : K.startEndless());
   function confetti(n) {
     if (K.reduced || !document.body.animate) return;
@@ -1166,7 +1167,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display
   }
 
   const game = {
-    key: 'stack', title: 'Stone<br>Stack', subtitle: 'Towers of Great Zimbabwe', use3D: true,
+    key: 'stack', brand: 'STORYTAKEFLOW', title: 'Stone<br>Stack', subtitle: 'Towers of Great Zimbabwe', use3D: true,
     worlds, endless: 'Endless tower', skins: SKINS,
     missions: [{ stat: 'perfect', text: 'Make {n} perfect drops', n: [10, 20, 35] }, { stat: 'max:height', text: 'Build a tower {n} stones high', n: [15, 25, 40] }],
     music: { bpm: 96, scale: 'penta', root: 220 },
@@ -1248,7 +1249,6 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display
       }
     },
   };
-  window.__zgDebug = () => ({ cur: cur && { d: cur[dir] - top()[dir], v: cur.s }, score, alive, speed });
   window.__zgIcon = (c, S, gl) => null;
   K.run(game);
 })();
